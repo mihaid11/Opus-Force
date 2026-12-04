@@ -13,3 +13,7 @@ class TaskResponse(BaseModel):
     status: TaskStatus
 
     users: list[UserResponse] = []
+
+class TaskDelegate(BaseModel):
+    user_id: int | None = None
+    group_id: int | None = None
