@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from database import get_database
 from tables.users import User
 from api_types.users import UserCreate, UserResponse
+from auth import create_access_token
 
 router = APIRouter(prefix = "/users", tags = ["users"])
 
@@ -23,4 +24,4 @@ def login(credentials: UserCreate, db: Session = Depends(get_database)):
 
     if not user or not user.password_hash == credentials.password_hash:
         raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid email or password")
-    return {"message": "Login successfull!", "user_id": user.id}
+    return {"access_token": create_access_token(user.id), "token_type": "bearer"}
