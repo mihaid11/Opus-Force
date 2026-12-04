@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 from tables.users import User
 
-class GroupUser(Base):
+class GroupUsers(Base):
     __tablename__ = "group_users"
 
     group_id: Mapped[int] = mapped_column(ForeignKey("groups.id"), primary_key = True)

@@ -17,3 +17,5 @@ class TaskResponse(BaseModel):
 class TaskAssign(BaseModel):
     email: str | None = None
     group_id: int | None = None
+    can_change_status: bool = False
+    can_assign: bool = False
