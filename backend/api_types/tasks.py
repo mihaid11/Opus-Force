@@ -14,6 +14,6 @@ class TaskResponse(BaseModel):
 
     users: list[UserResponse] = []
 
-class TaskDelegate(BaseModel):
-    user_id: int | None = None
+class TaskAssign(BaseModel):
+    email: str | None = None
     group_id: int | None = None

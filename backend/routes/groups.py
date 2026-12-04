@@ -8,6 +8,10 @@ from auth import get_current_user
 
 router = APIRouter(prefix = "/groups", tags = ["groups"])
 
+@router.get("/", response_model = list[GroupResponse])
+def get_my_groups(user: User = Depends(get_current_user)):
+    return user.groups
+
 @router.post("/", response_model = GroupResponse)
 def create_group(group: GroupCreate, user: User = Depends(get_current_user), db: Session = Depends(get_database),):
     g = Group(name = group.name)
@@ -17,10 +21,6 @@ def create_group(group: GroupCreate, user: User = Depends(get_current_user), db:
     db.commit()
     db.refresh(g)
     return g
-
-@router.get("/", response_model = list[GroupResponse])
-def get_my_groups(user: User = Depends(get_current_user)):
-    return user.groups
 
 @router.post("/{group_id}/members/{user_id}", response_model = GroupResponse)
 def add_member(group_id: int, user_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_database)):
