@@ -16,6 +16,5 @@ class Task(Base):
     title: Mapped[str] = mapped_column(String(50), nullable = False)
     description: Mapped[str | None] = mapped_column(String(200), nullable = True)
     status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus), default = TaskStatus.TODO, nullable = False)
-    delegation_count: Mapped[int] = mapped_column(default=0, nullable=False)
 
     users: Mapped[list["User"]] = relationship(secondary = "task_users", back_populates = "tasks")
