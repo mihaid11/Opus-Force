@@ -4,7 +4,7 @@ from database import get_database
 from tables.tasks import Task, TaskStatus
 from tables.users import User
 from tables.groups import Group
-from api_types.tasks import TaskResponse, TaskCreate, TaskDelegate
+from api_types.tasks import TaskResponse, TaskCreate, TaskAssign
 from auth import get_current_user
 
 router = APIRouter(prefix = "/tasks", tags = ["tasks"])
@@ -58,13 +58,8 @@ def advance_status(task_id: int, user: User = Depends(get_current_user), db: Ses
     db.refresh(t)
     return t
 
-@router.post("/{task_id}/delegate", response_model = TaskResponse)
-def delegate_task(
-    task_id: int,
-    data: TaskDelegate,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_database),
-):
+@router.post("/{task_id}/assign", response_model = TaskResponse)
+def delegate_task(task_id: int, data: TaskAssign, user: User = Depends(get_current_user), db: Session = Depends(get_database)):
     t = (
         db.query(Task)
         .join(Task.users)
@@ -74,14 +69,14 @@ def delegate_task(
     if not t:
         raise HTTPException(status_code = 404, detail = "Task not found")
 
-    if bool(data.user_id) == bool(data.group_id):
+    if bool(data.email) == bool(data.group_id):
         raise HTTPException(
             status_code = 400,
-            detail = "Provide either user_id or group_id",
+            detail = "Provide either email or group_id",
         )
 
-    if data.user_id is not None:
-        target_user = db.get(User, data.user_id)
+    if data.email is not None:
+        target_user = db.get(User, data.email)
         if not target_user:
             raise HTTPException(status_code = 404, detail = "Target user not found")
         t.users = [target_user]
