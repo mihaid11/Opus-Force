@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 from database import get_database
 from tables.tasks import Task, TaskStatus
 from tables.users import User
 from tables.groups import Group
 from tables.task_assigments import TaskAssignments
 from tables.task_users import TaskUsers
-from api_types.tasks import TaskResponse, TaskCreate, TaskAssign
+from api_types.tasks import TaskResponse, TaskCreate, TaskAssign, TaskChainItem
 from auth import get_current_user
 
 router = APIRouter(prefix = "/tasks", tags = ["tasks"])
@@ -28,6 +28,43 @@ def get_tasks(user: User = Depends(get_current_user)):
     return user.tasks
 
 @router.get("/{task_id}", response_model = TaskResponse)
+@router.get("/{task_id}/chain", response_model=list[TaskChainItem])
+def get_task_chain(
+    task_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_database),
+):
+    # Verifică dacă user-ul curent are acces la task
+    get_task_permissions(task_id, user, db)
+
+    FromUser = aliased(User)
+    ToUser = aliased(User)
+
+    rows = (
+        db.query(
+            TaskAssignments.from_id,
+            FromUser.email.label("from_email"),
+            TaskAssignments.to_id,
+            ToUser.email.label("to_email"),
+            TaskAssignments.depth,
+        )
+        .join(FromUser, TaskAssignments.from_id == FromUser.id)
+        .join(ToUser, TaskAssignments.to_id == ToUser.id)
+        .filter(TaskAssignments.task_id == task_id)
+        .order_by(TaskAssignments.depth.asc())
+        .all()
+    )
+
+    return [
+        TaskChainItem(
+            from_id=r.from_id,
+            from_email=r.from_email,
+            to_id=r.to_id,
+            to_email=r.to_email,
+            depth=r.depth,
+        )
+        for r in rows
+    ]
 def get_task(task_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_database)):
     t, _, _ = get_task_permissions(task_id, user, db)
     return t
@@ -93,7 +130,7 @@ def assign_task(task_id: int, data: TaskAssign, user: User = Depends(get_current
 
     if bool(data.email) == bool(data.group_id):
         raise HTTPException(
-            status_code=400,
+            status_code = 400,
             detail="Provide either email or group_id",
         )
 
@@ -146,3 +183,36 @@ def assign_task(task_id: int, data: TaskAssign, user: User = Depends(get_current
     db.commit()
     db.refresh(t)
     return t
+
+@router.get("/{task_id}/chain", response_model=list[TaskChainItem])
+def get_task_chain(task_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_database)):
+    get_task_permissions(task_id, user, db)
+
+    FromUser = aliased(User)
+    ToUser = aliased(User)
+
+    rows = (
+        db.query(
+            TaskAssignments.from_id,
+            FromUser.email.label("from_email"),
+            TaskAssignments.to_id,
+            ToUser.email.label("to_email"),
+            TaskAssignments.depth,
+        )
+        .join(FromUser, TaskAssignments.from_id == FromUser.id)
+        .join(ToUser, TaskAssignments.to_id == ToUser.id)
+        .filter(TaskAssignments.task_id == task_id)
+        .order_by(TaskAssignments.depth.asc())
+        .all()
+    )
+
+    return [
+        TaskChainItem(
+            from_id=r.from_id,
+            from_email=r.from_email,
+            to_id=r.to_id,
+            to_email=r.to_email,
+            depth=r.depth,
+        )
+        for r in rows
+    ]

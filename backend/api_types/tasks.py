@@ -19,3 +19,10 @@ class TaskAssign(BaseModel):
     group_id: int | None = None
     can_change_status: bool = False
     can_assign: bool = False
+
+class TaskChainItem(BaseModel):
+    from_id: int
+    from_email: str
+    to_id: int
+    to_email: str
+    depth: int
