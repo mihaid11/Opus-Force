@@ -23,3 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Opus force frontend"
+include(":app")
+ 

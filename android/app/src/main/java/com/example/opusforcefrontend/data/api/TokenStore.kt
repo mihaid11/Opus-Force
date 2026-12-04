@@ -1,4 +1,5 @@
 package com.example.opusforcefrontend.data.api
 
-class TokenStore {
+object TokenStore {
+    var token: String? = null
 }
