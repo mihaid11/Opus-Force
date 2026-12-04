@@ -1,4 +1,7 @@
 package com.example.opusforcefrontend.data.api
 
-class User {
-}
+data class User(
+    val id: Int? = null,
+    val email: String = "",
+    val password_hash: String = ""
+)
