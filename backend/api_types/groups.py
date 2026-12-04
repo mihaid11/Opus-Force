@@ -10,3 +10,6 @@ class GroupResponse(BaseModel):
     users: list[UserResponse] = []
 
     model_config = ConfigDict(from_attributes = True)
+
+class GroupAddMember(BaseModel):
+    email: str

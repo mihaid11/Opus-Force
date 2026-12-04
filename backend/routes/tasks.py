@@ -114,7 +114,7 @@ def assign_task(task_id: int, data: TaskAssign, user: User = Depends(get_current
     added_any = False
 
     for member in targets:
-        if member.id == user.id
+        if member.id == user.id:
             continue
         if db.get(TaskUsers, (task_id, member.id)):
             continue
