@@ -21,8 +21,11 @@ class LoginViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                val user = RetrofitClient.api.createUser(User(email = email, password_hash = password))
-               onSuccess()
+                RetrofitClient.api.createUser(User(email = email, password = password))
+
+                val response = RetrofitClient.api.login(User(email = email, password = password))
+                TokenStore.access_token = response.access_token
+                onSuccess()
             } catch (e: Exception) {
                 message = "Eroare: ${e.message}"
             }
@@ -36,8 +39,8 @@ class LoginViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                val response = RetrofitClient.api.login(User(email = email, password_hash = password))
-                TokenStore.token = response.token
+                val response = RetrofitClient.api.login(User(email = email, password = password))
+                TokenStore.access_token = response.access_token
                 onSuccess()
             } catch (e: Exception) {
                 message = "Email sau parola gresite"

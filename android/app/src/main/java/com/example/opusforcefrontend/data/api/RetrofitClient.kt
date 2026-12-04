@@ -16,7 +16,7 @@ object RetrofitClient {  //object ca sa am o singura instanta a clasei , ca toat
     private val client = OkHttpClient.Builder()
         .addInterceptor { chain ->
             val builder = chain.request().newBuilder()
-            val token = TokenStore.token
+            val token = TokenStore.access_token
             if (token != null) {
                 builder.addHeader("Authorization", "Bearer $token")
             }

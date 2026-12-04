@@ -1,3 +1,3 @@
 package com.example.opusforcefrontend.data.api
 
-data class AuthResponse(val token: String)
+data class AuthResponse(val  access_token: String)
