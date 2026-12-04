@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from database import get_database
 from tables.users import User
@@ -8,9 +8,19 @@ router = APIRouter(prefix = "/users", tags = ["users"])
 
 @router.post("/", response_model = UserResponse)
 def add_user(user: UserCreate, db: Session = Depends(get_database)):
-    u = User(email = user.email, password_hash = user.password_hash)
+    if db.query(User).filter(User.email == user.email).first():
+        raise HTTPException(status_code = 400, detail = "User already exists")
 
+    u = User(email = user.email, password_hash = user.password_hash)
     db.add(u)
     db.commit()
     db.refresh(u)
     return u
+
+@router.post("/login")
+def login(credentials: UserCreate, db: Session = Depends(get_database)):
+    user = db.query(User).filter(User.email == credentials.email).first()
+
+    if not user or not user.password_hash == credentials.password_hash:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid email or password")
+    return {"message": "Login successfull!", "user_id": user.id}

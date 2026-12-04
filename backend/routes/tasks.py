@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_database
 from tables.tasks import Task
@@ -12,7 +12,9 @@ def get_tasks(db: Session = Depends(get_database)):
 
 @router.get("/{task_id}", response_model = TaskResponse)
 def get_task(task_id: int, db: Session = Depends(get_database)):
-    return db.get(Task,task_id)
+    t = db.get(Task,task_id)
+    if not t:
+        raise HTTPException(status_code = 404, detail = "Task not found")
 
 @router.post("/", response_model = TaskResponse)
 def add_task(task: TaskCreate, db: Session = Depends(get_database)):
